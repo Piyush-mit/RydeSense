@@ -1,0 +1,3 @@
+envs : ridesense venv
+
+C:\Users\lenov\.conda\envs\ridesense\Lib\site-packages\~orch remove these files

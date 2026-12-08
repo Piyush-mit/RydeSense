@@ -1,0 +1,137 @@
+=== NYC TAXI Q1 2016 EDA SUMMARY ===
+
+Shape: 33,722,176 rows x 10 cols | RAM: 1.32 GB
+Pickup Range : 2016-01-01 00:00:00 -> 2016-03-31 23:59:59
+Dropoff Range: 2016-01-01 00:00:11 -> 2016-04-01 01:02:41
+
+Dtypes:
+tpep_pickup_datetime     datetime64[ms]
+tpep_dropoff_datetime    datetime64[ms]
+passenger_count                    int8
+trip_distance                   float32
+pickup_longitude                float32
+pickup_latitude                 float32
+dropoff_longitude               float32
+dropoff_latitude                float32
+RatecodeID                         int8
+fare_amount                     float32
+
+--- 1. FARE_AMOUNT QUANTILES ---
+  p  0.01% : $2.50
+  p  0.10% : $2.50
+  p  1.00% : $3.50
+  p  5.00% : $4.50
+  p 25.00% : $6.50
+  p 50.00% : $9.00
+  p 75.00% : $14.00
+  p 95.00% : $33.50
+  p 99.00% : $52.00
+  p 99.90% : $76.00
+  p 99.99% : $150.70
+  p100.00% : $456.00
+
+--- FARE_AMOUNT ANOMALY COUNTS ---
+  < $2.50 (below base fare)   :      1,601 (0.0047%)
+  == $2.50 (exact base fare)  :     49,436 (0.1466%)
+  == $52.00 (JFK flat rate)   :    667,937 (1.9807%)
+  > $100.00                   :     13,517 (0.0401%)
+  > $200.00                   :      1,157 (0.0034%)
+  > $300.00                   :        150 (0.0004%)
+
+--- 2. DURATION, DISTANCE & SPEED ANOMALIES ---
+  duration <= 0 min           :          0 (0.0000%)
+  duration < 1 min            :     97,933 (0.2904%)
+  duration > 120 min (2 hrs)  :      2,741 (0.0081%)
+  duration > 180 min (3 hrs)  :        604 (0.0018%)
+  trip_distance <= 0          :          0 (0.0000%)
+  trip_distance > 50 mi       :        982 (0.0029%)
+  speed > 65 mph              :     27,319 (0.0810%)
+  speed > 100 mph             :     24,687 (0.0732%)
+
+--- RATECODEID BREAKDOWN ---
+               count       mean  median   min         max     pct
+RatecodeID                                                       
+1           32949312  11.502234     9.0  0.50  404.500000  97.708
+2             661574  51.987537    52.0  0.01  261.109985   1.962
+3              52305  66.383186    67.0  0.01  250.000000   0.155
+4              13946  64.349258    58.0  1.28  433.500000   0.041
+5              44938  75.872177    64.0  0.01  456.000000   0.133
+6                101   5.459109     2.5  1.01   70.000000   0.000
+
+--- 3. GEOSPATIAL BOUNDS ---
+  pickup_latitude   : min=40.0341, p0.1=40.6415, p1=40.6449, p50=40.7541, p99=40.8060, p99.9=40.8409, max=41.9237
+  pickup_longitude  : min=-74.9973, p0.1=-74.0171, p1=-74.0141, p50=-73.9818, p99=-73.7823, p99.9=-73.7767, max=-72.5474
+  dropoff_latitude  : min=40.0005, p0.1=40.6046, p1=40.6458, p50=40.7545, p99=40.8353, p99.9=40.8866, max=41.9237
+  dropoff_longitude : min=-74.9737, p0.1=-74.1774, p1=-74.0149, p50=-73.9799, p99=-73.7987, p99.9=-73.7459, max=-72.3705
+
+Outside NYC bbox (40.5-41.0 lat, -74.3--73.65 lon): 12,988 rows (0.0385%)
+
+--- 4. TEMPORAL PATTERNS ---
+
+By Month:
+          trips  mean_fare  median_fare  mean_fare_per_mile
+month                                                      
+1      10658032     12.425          9.0               5.517
+2      11123423     12.330          9.0               5.552
+3      11940721     12.695          9.5               5.532
+
+By Day of Week (0=Mon, 6=Sun):
+       trips  mean_fare  median_fare  mean_fare_per_mile
+dow                                                     
+0    4335018     12.570          9.0               5.444
+1    4683130     12.539          9.5               5.724
+2    4887006     12.539          9.5               5.744
+3    5114507     12.781          9.5               5.738
+4    5247419     12.557          9.5               5.621
+5    5006090     11.930          9.0               5.367
+6    4449006     12.519          9.0               5.046
+
+By Hour of Day:
+        trips  mean_fare  median_fare  mean_fare_per_mile
+hour                                                     
+0     1191205     13.161         10.0               4.764
+1      867940     12.759         10.0               4.691
+2      632591     12.598         10.0               4.610
+3      476414     13.131         10.0               4.520
+4      358519     14.977         11.0               4.325
+5      338772     15.926          9.5               4.333
+6      746753     13.004          8.5               4.704
+7     1273643     11.840          8.5               5.269
+8     1561499     11.889          9.0               5.925
+9     1561092     11.911          9.0               6.119
+10    1506764     12.111          9.0               6.023
+11    1560115     12.140          9.0               6.069
+12    1653367     12.176          9.0               6.116
+13    1652504     12.506          9.0               6.035
+14    1729652     12.969          9.5               5.979
+15    1700792     12.957          9.0               5.952
+16    1541303     12.955          9.0               5.803
+17    1813416     12.553          9.0               5.828
+18    2139303     11.866          9.0               5.822
+19    2125559     11.643          9.0               5.593
+20    1971801     12.074          9.0               5.255
+21    1930127     12.417          9.5               5.084
+22    1837308     12.897          9.5               5.002
+23    1551737     13.330         10.0               4.864
+
+--- 5. PASSENGER COUNT BREAKDOWN ---
+                    count    mean  median
+passenger_count                          
+1                23952652  12.340     9.0
+2                 4802043  13.063     9.5
+3                 1356494  12.748     9.5
+4                  643873  12.966     9.5
+5                 1828253  12.617     9.5
+6                 1138861  12.419     9.0
+
+--- 6. DISTANCE CORRELATIONS (500k sample) ---
+Trips with Haversine < 0.01 mi: 0.364%
+
+Correlation Matrix:
+                 fare_amount  trip_distance  haversine_mi  passenger_count
+fare_amount           1.0000         0.9476        0.9209           0.0096
+trip_distance         0.9476         1.0000        0.9656           0.0117
+haversine_mi          0.9209         0.9656        1.0000           0.0085
+passenger_count       0.0096         0.0117        0.0085           1.0000
+
+=== END OF EDA SUMMARY ===

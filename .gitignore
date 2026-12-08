@@ -1,0 +1,39 @@
+# --- Custom / Local Notes ---
+cmd.md
+
+# --- Large Datasets (CSV & Parquet) ---
+*.parquet
+yellow_tripdata_*.csv
+
+# --- Trained Models & Binary Artifacts ---
+*.ubj
+*.joblib
+*.pkl
+*.model
+xgboost_*.json
+
+# --- Python / ML / Jupyter ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.ipynb_checkpoints/
+catboost_info/
+
+# --- Next.js / Node / Bun ---
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# --- Environment & Secrets ---
+.env
+.env*.local
+
+# --- OS / Editor ---
+.DS_Store
+Thumbs.db
+.vscode/

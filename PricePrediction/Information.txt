@@ -1,0 +1,8 @@
+env : price-pred
+
+Models included:
+Ridge Regression (Linear baseline — more numerically stable than unregularized LinearRegression when features like haversine_mi, manhattan_mi, and rotated coordinates are collinear)
+HistGradientBoosting (scikit-learn's histogram-based GBDT on CPU)
+LightGBM (CPU)
+XGBoost (NVIDIA GPU via device="cuda")   
+CatBoost (NVIDIA GPU via task_type="GPU")
