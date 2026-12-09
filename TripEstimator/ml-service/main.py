@@ -2,7 +2,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-
+from datetime import datetime
+from pathlib import Path
+from fastapi import HTTPException, Query
+from demand_predictor import DemandPredictor
 from predictor import TripPredictor
 
 predictor: TripPredictor | None = None
@@ -55,3 +58,22 @@ def predict_trip(req: TripRequest):
         passenger_count=req.passenger_count,
         step_minutes=req.step_minutes,
     )
+
+# Initialize alongside your existing predictor
+DEMAND_MODEL_DIR = Path(__file__).resolve().parents[2] / "DemandPrediction" / "models"
+demand_predictor = DemandPredictor(DEMAND_MODEL_DIR)
+
+
+@app.get("/predict/demand")
+def predict_demand(
+    departure_datetime: str = Query(
+        ...,
+        description="ISO 8601 datetime string, e.g. 2016-03-18T19:00:00",
+    )
+):
+    try:
+        dt = datetime.fromisoformat(departure_datetime)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid departure_datetime format. Use ISO 8601.")
+
+    return demand_predictor.predict_for_datetime(dt)

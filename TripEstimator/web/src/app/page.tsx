@@ -27,7 +27,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import FareDurationChart from "@/components/FareDurationChart";
-import type { TripEstimateResponse } from "@/types/trip";
+import type {
+  DemandCell,
+  DemandResponse,
+  TripEstimateResponse,
+} from "@/types/trip";
 
 const TripMap = dynamic(() => import("@/components/TripMap"), {
   ssr: false,
@@ -37,7 +41,6 @@ const TripMap = dynamic(() => import("@/components/TripMap"), {
     </div>
   ),
 });
-
 
 const PRESETS = [
   {
@@ -89,10 +92,41 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Demand Heatmap state
+  const [showDemandHeatmap, setShowDemandHeatmap] = useState(false);
+  const [demandCells, setDemandCells] = useState<DemandCell[]>([]);
+  const [demandLoading, setDemandLoading] = useState(false);
+
   // Sync shadcn/ui dark class on <html>
   useEffect(() => {
     document.documentElement.classList.toggle("dark", isDark);
   }, [isDark]);
+
+  // Fetch H3 demand heatmap when toggled on or departure time changes
+  useEffect(() => {
+    if (!showDemandHeatmap) return;
+
+    const controller = new AbortController();
+    setDemandLoading(true);
+
+    fetch(
+      `/api/demand?departure_datetime=${encodeURIComponent(`${departure}:00`)}`,
+      { signal: controller.signal }
+    )
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to load demand");
+        return res.json();
+      })
+      .then((data: DemandResponse) => {
+        setDemandCells(data.cells ?? []);
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") console.error(err);
+      })
+      .finally(() => setDemandLoading(false));
+
+    return () => controller.abort();
+  }, [showDemandHeatmap, departure]);
 
   const handleMapClick = (lat: number, lon: number) => {
     if (activePin === "pickup") {
@@ -216,10 +250,11 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => setActivePin("pickup")}
-                    className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition ${activePin === "pickup"
+                    className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition ${
+                      activePin === "pickup"
                         ? "border-emerald-500/80 bg-emerald-500/10 ring-2 ring-emerald-500/20"
                         : "border-border bg-muted/30 hover:bg-muted/60"
-                      }`}
+                    }`}
                   >
                     <div className="flex items-center gap-3">
                       <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-xs font-bold text-white">
@@ -233,8 +268,11 @@ export default function HomePage() {
                       </div>
                     </div>
                     <MapPin
-                      className={`h-4 w-4 ${activePin === "pickup" ? "text-emerald-500" : "text-muted-foreground/40"
-                        }`}
+                      className={`h-4 w-4 ${
+                        activePin === "pickup"
+                          ? "text-emerald-500"
+                          : "text-muted-foreground/40"
+                      }`}
                     />
                   </button>
 
@@ -252,10 +290,11 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => setActivePin("dropoff")}
-                    className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition ${activePin === "dropoff"
+                    className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition ${
+                      activePin === "dropoff"
                         ? "border-rose-500/80 bg-rose-500/10 ring-2 ring-rose-500/20"
                         : "border-border bg-muted/30 hover:bg-muted/60"
-                      }`}
+                    }`}
                   >
                     <div className="flex items-center gap-3">
                       <span className="flex h-7 w-7 items-center justify-center rounded-full bg-rose-500 text-xs font-bold text-white">
@@ -269,8 +308,11 @@ export default function HomePage() {
                       </div>
                     </div>
                     <MapPin
-                      className={`h-4 w-4 ${activePin === "dropoff" ? "text-rose-500" : "text-muted-foreground/40"
-                        }`}
+                      className={`h-4 w-4 ${
+                        activePin === "dropoff"
+                          ? "text-rose-500"
+                          : "text-muted-foreground/40"
+                      }`}
                     />
                   </button>
                 </div>
@@ -340,6 +382,10 @@ export default function HomePage() {
               activePin={activePin}
               isDark={isDark}
               onSelectPoint={handleMapClick}
+              demandCells={demandCells}
+              showDemandHeatmap={showDemandHeatmap}
+              onToggleDemandHeatmap={setShowDemandHeatmap}
+              demandLoading={demandLoading}
             />
           </Card>
         </div>
@@ -448,10 +494,11 @@ export default function HomePage() {
                       return (
                         <div
                           key={slot.time}
-                          className={`rounded-xl border p-3 transition ${isSelected
+                          className={`rounded-xl border p-3 transition ${
+                            isSelected
                               ? "border-amber-400/70 bg-amber-400/10"
                               : "border-border bg-muted/30"
-                            }`}
+                          }`}
                         >
                           <div className="flex items-center justify-between text-xs">
                             <span className="font-semibold">{slot.time}</span>
@@ -506,6 +553,7 @@ export default function HomePage() {
           </section>
         )}
       </main>
+
       {/* Footer */}
       <footer className="border-t py-5">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-muted-foreground">
